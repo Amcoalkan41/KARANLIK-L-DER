@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>5'li Lider Rotasyonu</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0f172a;color:#f8fafc;margin:0;padding:14px}
+.header{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:14px;text-align:center}
+.header h1{color:#38bdf8;font-size:1.25rem;margin:0 0 6px 0}
+.header p{color:#94a3b8;font-size:.82rem;margin:0}
+.name-box{display:flex;gap:8px;margin-bottom:14px}
+input{background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:12px;border-radius:10px;width:100%;font-size:16px}
+.slot{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.slot.taken{border-color:#22c55e;background:#0f291e}
+.slot-info h3{margin:0 0 4px 0;font-size:1rem;color:#f8fafc}
+.slot-info span{display:block;font-size:.78rem;color:#94a3b8}
+.slot-info .turs{color:#38bdf8;font-size:.72rem;margin-top:4px}
+button{border:none;padding:10px 14px;border-radius:10px;font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.btn-pick{background:#38bdf8;color:#0f172a}
+.btn-taken{background:#22c55e;color:#0f172a}
+.btn-clear{background:#ef4444;color:#fff;padding:6px 10px;font-size:.75rem;margin-left:6px}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.btn-wa{background:#25D366;color:#0f172a;padding:14px;font-size:1rem;width:100%}
+.btn-reset{background:#334155;color:#94a3b8;padding:10px;font-size:.82rem;width:100%}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⚔️ 5'li Lider Rotasyonu (42 Dk Tur)</h1>
+  <p>Saat 11:00'de adını yaz, boş bölümü seç ve "WhatsApp'a Gönder"e bas!</p>
+</div>
+
+<div class="name-box">
+  <input type="text" id="userName" placeholder="Adını veya Nickini Yaz..." oninput="localStorage.setItem('my_nick',this.value)">
+</div>
+
+<div id="slots"></div>
+
+<div class="actions">
+  <button class="btn-wa" onclick="shareWA()">📲 Güncel Listeyi WhatsApp Grubuna Gönder</button>
+  <button class="btn-reset" onclick="resetAll()">🔄 Yeni Gün İçin Tümünü Sıfırla</button>
+</div>
+
+<script>
+const SLOTS=[
+  {id:0,title:"1. Bölüm | 11:00 – 15:00",turs:"11:00 • 11:42 • 12:24 • 13:06 • 13:48 • 14:30"},
+  {id:1,title:"2. Bölüm | 15:00 – 19:00",turs:"15:12 • 15:54 • 16:36 • 17:18 • 18:00 • 18:42"},
+  {id:2,title:"3. Bölüm | 19:00 – 23:00",turs:"19:24 • 20:06 • 20:48 • 21:30 • 22:12 • 22:54"},
+  {id:3,title:"4. Bölüm | 23:00 – 03:00",turs:"23:36 • 00:18 • 01:00 • 01:42 • 02:24"},
+  {id:4,title:"5. Bölüm | 03:00 – 07:00",turs:"03:06 • 03:48 • 04:30 • 05:12 • 05:54 • 06:36"}
+];
+
+document.getElementById('userName').value=localStorage.getItem('my_nick')||'';
+
+function getState(){
+  try{
+    const h=location.hash.slice(1);
+    if(h)return JSON.parse(decodeURIComponent(atob(h)));
+  }catch(e){}
+  return ["","","","",""];
+}
+
+let state=getState();
+
+function updateUrl(){
+  location.hash=btoa(encodeURIComponent(JSON.stringify(state)));
+  render();
+}
+
+function pick(i){
+  const name=document.getElementById('userName').value.trim();
+  if(!name){alert("Önce yukarıya adını yaz kanka!");return;}
+  if(state[i]&&state[i]!==name){alert("Bu bölümü "+state[i]+" seçmiş!");return;}
+  state[i]=name;
+  updateUrl();
+}
+
+function clearSlot(i){
+  state[i]="";
+  updateUrl();
+}
+
+function resetAll(){
+  if(confirm("Tüm seçimler sıfırlansın mı?")){state=["","","","",""];updateUrl();}
+}
+
+function render(){
+  let html="";
+  SLOTS.forEach((s,i)=>{
+    const owner=state[i];
+    html+='<div class="slot '+(owner?'taken':'')+'">';
+    html+='<div class="slot-info"><h3>'+s.title+'</h3>';
+    html+='<span>'+(owner?'✅ Seçen: <b>'+owner+'</b>':'⬜ BOŞ (Seçilebilir)')+'</span>';
+    html+='<div class="turs">Turlar: '+s.turs+'</div></div>';
+    if(!owner){
+      html+='<button class="btn-pick" onclick="pick('+i+')">Seç</button>';
+    }else{
+      html+='<div><button class="btn-taken">DOLU</button><button class="btn-clear" onclick="clearSlot('+i+')">X</button></div>';
+    }
+    html+='</div>';
+  });
+  document.getElementById('slots').innerHTML=html;
+}
+
+function shareWA(){
+  let text="⚔️ *GÜNCEL LİDER ROTASYONU*\n\n";
+  SLOTS.forEach((s,i)=>{
+    text+=(state[i]?"✅ ":"⬜ ")+s.title+" ➔ *"+(state[i]||"BOŞ")+"*\n";
+  });
+  text+="\n👇 *Sıranı seçmek için son linke tıkla:*\n"+window.location.href;
+window.open(["https:","//api.","whatsapp.","com/send?text="].join("")+encodeURIComponent(text),"_blank");
+
+}
+
+render();
+</script>
+</body>
+</html>
