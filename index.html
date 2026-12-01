@@ -9,29 +9,29 @@
 body{background:#0f172a;color:#f8fafc;margin:0;padding:12px}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
 .header{text-align:center}
-.header h1{color:#38bdf8;font-size:1.2rem;margin:0 0 4px 0}
-.header p{color:#94a3b8;font-size:.8rem;margin:0}
-input{background:#0f172a;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;width:100%;font-size:15px}
+.header h1{color:#38bdf8;font-size:1.18rem;margin:0 0 4px 0}
+.header p{color:#94a3b8;font-size:.78rem;margin:0}
+input[type=text],input[type=number]{background:#0f172a;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;width:100%;font-size:15px}
 .slot{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .slot.taken{border-color:#22c55e;background:#0f291e}
-.slot-info h3{margin:0 0 2px 0;font-size:.95rem}
+.slot-info h3{margin:0 0 2px 0;font-size:.94rem}
 .slot-info span{display:block;font-size:.76rem;color:#94a3b8}
-.slot-info .turs{color:#38bdf8;font-size:.7rem;margin-top:3px}
+.slot-info .turs{color:#38bdf8;font-size:.69rem;margin-top:3px}
 button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:.84rem;cursor:pointer;white-space:nowrap}
 .btn-pick{background:#38bdf8;color:#0f172a}
 .btn-taken{background:#22c55e;color:#0f172a}
 .btn-x{background:#ef4444;color:#fff;padding:6px 9px;font-size:.74rem;margin-left:4px}
 .ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .ch-box{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px}
+.ch-box.done{border-color:#22c55e;background:#0f291e}
 .ch-box.ks{border-color:#ef4444;background:#2a1215}
-.ch-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:.86rem;color:#38bdf8}
+.ch-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:.88rem;color:#38bdf8}
 .ch-row{display:flex;gap:4px;margin-bottom:5px}
-.ch-row input{padding:6px;font-size:13px}
 .ch-time{font-size:.72rem;color:#94a3b8;line-height:1.35}
 .ch-time b{color:#22c55e}
-.dist-box{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155;margin-top:10px}
-.dist-box label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;cursor:pointer}
-.dist-box input[type=checkbox]{width:22px;height:22px;accent-color:#22c55e}
+.single-row{display:flex;align-items:center;gap:8px;background:#0f172a;padding:10px;border-radius:10px;border:1px solid #334155;margin-top:10px}
+.single-row label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.single-row input[type=checkbox]{width:22px;height:22px;accent-color:#22c55e}
 .btn-wa{background:#25D366;color:#0f172a;padding:13px;font-size:.98rem;width:100%;margin-bottom:8px}
 .btn-reset{background:#334155;color:#94a3b8;padding:9px;font-size:.8rem;width:100%}
 </style>
@@ -40,7 +40,7 @@ button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:
 
 <div class="card header">
   <h1>⚔️ 5'li Lider & 6 CH Boss Takip</h1>
-  <p>Saat 11:00'de adını yaz, sıranı seç ve 6 CH süre/top durumunu işle!</p>
+  <p>Saat 11:00'de adını yaz, sıranı seç ve 6 CH kesim sırasını işaretle!</p>
 </div>
 
 <div class="card">
@@ -53,15 +53,13 @@ button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:
 </div>
 
 <div class="card">
-  <h3 style="margin:0 0 4px 0;font-size:1rem;color:#38bdf8">⏱️ 6 CH Süre, Top & KS Takibi</h3>
-  <small style="color:#94a3b8;display:block;margin-bottom:6px">Kesince "Kesildi" bas (saati + 42:30 sonrasını otomatik yazar), KS yersen "KS" bas.</small>
+  <h3 style="margin:0 0 4px 0;font-size:1rem;color:#38bdf8">⏱️ 6 CH Kesim Sırası & Süre Takibi</h3>
+  <small style="color:#94a3b8;display:block;margin-bottom:6px">Kesince "Kesildi" bas (42:30 sonrasını otomatik hesaplar), KS yersen "KS" bas.</small>
   <div class="ch-grid" id="chGrid"></div>
 
-  <div class="dist-box">
-    <div>
-      <small style="color:#94a3b8;display:block">Toplam Alınan Top</small>
-      <strong id="totTop" style="font-size:1.25rem;color:#22c55e">0 Top</strong>
-    </div>
+  <div class="single-row">
+    <span style="font-size:.82rem;color:#94a3b8;white-space:nowrap">Alınan Top:</span>
+    <input type="number" id="topAmt" placeholder="0" oninput="setTop(this.value)">
     <label>
       <input type="checkbox" id="distCheck" onchange="toggleDist()">
       <span>Dağıtıldı ✅</span>
@@ -81,38 +79,46 @@ const SLOTS=[
   {id:4,title:"5. Bölüm | 03:00 – 07:00",turs:"03:17:30 • 04:00:00 • 04:42:30 • 05:25:00 • 06:07:30 • 06:50:00"}
 ];
 
+const STORE_KEY="lider_state_v2";
 document.getElementById('userName').value=localStorage.getItem('my_nick')||'';
 
 function defaultState(){
   return {
     s:["","","","",""],
-    ch:[
-      {t:0,k:"",n:"",ks:0},
-      {t:0,k:"",n:"",ks:0},
-      {t:0,k:"",n:"",ks:0},
-      {t:0,k:"",n:"",ks:0},
-      {t:0,k:"",n:"",ks:0},
-      {t:0,k:"",n:"",ks:0}
-    ],
+    ch:[{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0}],
+    top:"",
     d:0
   };
 }
 
-function getState(){
+function loadState(){
   try{
     const h=location.hash.slice(1);
     if(h){
       const p=JSON.parse(decodeURIComponent(atob(h)));
+      if(p&&p.s&&p.ch){
+        localStorage.setItem(STORE_KEY,JSON.stringify(p));
+        return p;
+      }
+    }
+  }catch(e){}
+  try{
+    const saved=localStorage.getItem(STORE_KEY);
+    if(saved){
+      const p=JSON.parse(saved);
       if(p&&p.s&&p.ch)return p;
     }
   }catch(e){}
   return defaultState();
 }
 
-let st=getState();
+let st=loadState();
 
 function sync(){
-  location.hash=btoa(encodeURIComponent(JSON.stringify(st)));
+  localStorage.setItem(STORE_KEY,JSON.stringify(st));
+  try{
+    history.replaceState(null,"","#"+btoa(encodeURIComponent(JSON.stringify(st))));
+  }catch(e){}
   render();
 }
 
@@ -133,9 +139,19 @@ function clearSlot(i){st.s[i]="";sync();}
 function logCh(i,isKs){
   const now=new Date();
   const next=new Date(now.getTime()+2550000);
-  const val=parseInt(document.getElementById('topIn_'+i).value)||0;
-  st.ch[i]={t:val,k:fmtTime(now),n:fmtTime(next),ks:isKs?1:0};
+  st.ch[i]={k:fmtTime(now),n:fmtTime(next),ks:isKs?1:0};
   sync();
+}
+
+function clearCh(i){
+  st.ch[i]={k:"",n:"",ks:0};
+  sync();
+}
+
+function setTop(v){
+  st.top=v;
+  localStorage.setItem(STORE_KEY,JSON.stringify(st));
+  try{history.replaceState(null,"","#"+btoa(encodeURIComponent(JSON.stringify(st))));}catch(e){}
 }
 
 function toggleDist(){
@@ -144,7 +160,7 @@ function toggleDist(){
 }
 
 function resetAll(){
-  if(confirm("Tüm seçimler, CH süreleri ve toplar sıfırlansın mı?")){
+  if(confirm("Tüm seçimler, CH süreleri ve top bilgisi sıfırlansın mı?")){
     st=defaultState();
     sync();
   }
@@ -164,33 +180,30 @@ function render(){
   });
   document.getElementById('slots').innerHTML=sHtml;
 
-  let cHtml="",sum=0;
+  let cHtml="";
   st.ch.forEach((c,i)=>{
-    sum+=(parseInt(c.t)||0);
-    cHtml+='<div class="ch-box '+(c.ks?'ks':'')+'">';
-    cHtml+='<div class="ch-top"><span>CH '+(i+1)+(c.ks?' (KS!)':'')+'</span><span style="color:#22c55e">+'+(c.t||0)+' Top</span></div>';
-    cHtml+='<div class="ch-row"><input type="number" id="topIn_'+i+'" value="'+(c.t||'')+'" placeholder="Top"></div>';
+    const cls=c.ks?'ks':(c.k?'done':'');
+    cHtml+='<div class="ch-box '+cls+'">';
+    cHtml+='<div class="ch-top"><span>CH '+(i+1)+(c.ks?' ⚠️KS':(c.k?' ✅':''))+'</span>'+(c.k?'<button class="btn-x" style="padding:2px 6px;font-size:.68rem" onclick="clearCh('+i+')">X</button>':'')+'</div>';
     cHtml+='<div class="ch-row"><button class="btn-pick" style="flex:1;padding:6px" onclick="logCh('+i+',0)">Kesildi</button><button class="btn-x" style="padding:6px 8px" onclick="logCh('+i+',1)">KS</button></div>';
-    cHtml+='<div class="ch-time">'+(c.k?'Kesim: '+c.k+'<br><b>Sonraki: '+c.n+'</b>':'Henüz kesilmedi')+'</div>';
+    cHtml+='<div class="ch-time">'+(c.k?'Kesim: '+c.k+'<br><b>Sonraki: '+c.n+'</b>':'Beklemede')+'</div>';
     cHtml+='</div>';
   });
   document.getElementById('chGrid').innerHTML=cHtml;
-  document.getElementById('totTop').innerText=sum+" Top";
+  document.getElementById('topAmt').value=st.top||"";
   document.getElementById('distCheck').checked=(st.d===1);
 }
 
 function shareWA(){
-  let sum=0;
   let text="⚔️ *GÜNCEL LİDER & 6 CH DURUMU*\n\n";
   SLOTS.forEach((s,i)=>{
     text+=(st.s[i]?"✅ ":"⬜ ")+s.title+" ➔ *"+(st.s[i]||"BOŞ")+"*\n";
   });
-  text+="\n⏱️ *6 CH SÜRE & TOP DURUMU:*\n";
+  text+="\n⏱️ *6 CH SÜRE & KESİM SIRASI:*\n";
   st.ch.forEach((c,i)=>{
-    sum+=(parseInt(c.t)||0);
-    text+="• *CH "+(i+1)+":* "+(c.k?("Kesim "+c.k+" ➔ Çıkış *"+c.n+"* | +"+c.t+" Top"+(c.ks?" ⚠️(KS)":"")):"Beklemede")+"\n";
+    text+="• *CH "+(i+1)+":* "+(c.k?("Kesim "+c.k+" ➔ Çıkış *"+c.n+"*"+(c.ks?" ⚠️(KS)":" ✅")):"Beklemede")+"\n";
   });
-  text+="\n💰 *Toplam Alınan:* "+sum+" Top | *Durum:* "+(st.d?"✅ DAĞITILDI":"⏳ Dağıtılmadı")+"\n";
+  text+="\n💰 *Alınan Top:* "+(st.top||0)+" Top | *Durum:* "+(st.d?"✅ DAĞITILDI":"⏳ Dağıtılmadı")+"\n";
   text+="\n👇 *Güncellemek veya sıranı seçmek için tıklayın:*\n"+window.location.href;
   window.open(["https:","//api.","whatsapp.","com/send?text="].join("")+encodeURIComponent(text),"_blank");
 }
