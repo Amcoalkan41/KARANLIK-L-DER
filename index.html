@@ -3,45 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>5'li Lider Rotasyonu</title>
+<title>5'li Lider & 6 CH Takip</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#0f172a;color:#f8fafc;margin:0;padding:14px}
-.header{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:14px;text-align:center}
-.header h1{color:#38bdf8;font-size:1.25rem;margin:0 0 6px 0}
-.header p{color:#94a3b8;font-size:.82rem;margin:0}
-.name-box{display:flex;gap:8px;margin-bottom:14px}
-input{background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:12px;border-radius:10px;width:100%;font-size:16px}
-.slot{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+body{background:#0f172a;color:#f8fafc;margin:0;padding:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
+.header{text-align:center}
+.header h1{color:#38bdf8;font-size:1.2rem;margin:0 0 4px 0}
+.header p{color:#94a3b8;font-size:.8rem;margin:0}
+input{background:#0f172a;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;width:100%;font-size:15px}
+.slot{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .slot.taken{border-color:#22c55e;background:#0f291e}
-.slot-info h3{margin:0 0 4px 0;font-size:1rem;color:#f8fafc}
-.slot-info span{display:block;font-size:.78rem;color:#94a3b8}
-.slot-info .turs{color:#38bdf8;font-size:.72rem;margin-top:4px;line-height:1.4}
-button{border:none;padding:10px 14px;border-radius:10px;font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.slot-info h3{margin:0 0 2px 0;font-size:.95rem}
+.slot-info span{display:block;font-size:.76rem;color:#94a3b8}
+.slot-info .turs{color:#38bdf8;font-size:.7rem;margin-top:3px}
+button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:.84rem;cursor:pointer;white-space:nowrap}
 .btn-pick{background:#38bdf8;color:#0f172a}
 .btn-taken{background:#22c55e;color:#0f172a}
-.btn-clear{background:#ef4444;color:#fff;padding:6px 10px;font-size:.75rem;margin-left:6px}
-.actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.btn-wa{background:#25D366;color:#0f172a;padding:14px;font-size:1rem;width:100%}
-.btn-reset{background:#334155;color:#94a3b8;padding:10px;font-size:.82rem;width:100%}
+.btn-x{background:#ef4444;color:#fff;padding:6px 9px;font-size:.74rem;margin-left:4px}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ch-box{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px}
+.ch-box.ks{border-color:#ef4444;background:#2a1215}
+.ch-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:.86rem;color:#38bdf8}
+.ch-row{display:flex;gap:4px;margin-bottom:5px}
+.ch-row input{padding:6px;font-size:13px}
+.ch-time{font-size:.72rem;color:#94a3b8;line-height:1.35}
+.ch-time b{color:#22c55e}
+.dist-box{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155;margin-top:10px}
+.dist-box label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;cursor:pointer}
+.dist-box input[type=checkbox]{width:22px;height:22px;accent-color:#22c55e}
+.btn-wa{background:#25D366;color:#0f172a;padding:13px;font-size:.98rem;width:100%;margin-bottom:8px}
+.btn-reset{background:#334155;color:#94a3b8;padding:9px;font-size:.8rem;width:100%}
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>⚔️ 5'li Lider Rotasyonu (42:30 Tur)</h1>
-  <p>Saat 11:00'de adını yaz, boş bölümü seç ve "WhatsApp'a Gönder"e bas!</p>
+
+<div class="card header">
+  <h1>⚔️ 5'li Lider & 6 CH Boss Takip</h1>
+  <p>Saat 11:00'de adını yaz, sıranı seç ve 6 CH süre/top durumunu işle!</p>
 </div>
 
-<div class="name-box">
-  <input type="text" id="userName" placeholder="Adını veya Nickini Yaz..." oninput="localStorage.setItem('my_nick',this.value)">
+<div class="card">
+  <input type="text" id="userName" style="border-color:#38bdf8" placeholder="Adını veya Nickini Yaz..." oninput="localStorage.setItem('my_nick',this.value)">
 </div>
 
-<div id="slots"></div>
-
-<div class="actions">
-  <button class="btn-wa" onclick="shareWA()">📲 Güncel Listeyi WhatsApp Grubuna Gönder</button>
-  <button class="btn-reset" onclick="resetAll()">🔄 Yeni Gün İçin Tümünü Sıfırla</button>
+<div class="card">
+  <h3 style="margin:0 0 10px 0;font-size:1rem;color:#38bdf8">📅 5'li Lider Bölümleri (42:30 Tur)</h3>
+  <div id="slots"></div>
 </div>
+
+<div class="card">
+  <h3 style="margin:0 0 4px 0;font-size:1rem;color:#38bdf8">⏱️ 6 CH Süre, Top & KS Takibi</h3>
+  <small style="color:#94a3b8;display:block;margin-bottom:6px">Kesince "Kesildi" bas (saati + 42:30 sonrasını otomatik yazar), KS yersen "KS" bas.</small>
+  <div class="ch-grid" id="chGrid"></div>
+
+  <div class="dist-box">
+    <div>
+      <small style="color:#94a3b8;display:block">Toplam Alınan Top</small>
+      <strong id="totTop" style="font-size:1.25rem;color:#22c55e">0 Top</strong>
+    </div>
+    <label>
+      <input type="checkbox" id="distCheck" onchange="toggleDist()">
+      <span>Dağıtıldı ✅</span>
+    </label>
+  </div>
+</div>
+
+<button class="btn-wa" onclick="shareWA()">📲 Güncel Listeyi & CH Durumunu WhatsApp'a Gönder</button>
+<button class="btn-reset" onclick="resetAll()">🔄 Yeni Gün İçin Tümünü Sıfırla</button>
 
 <script>
 const SLOTS=[
@@ -54,62 +83,115 @@ const SLOTS=[
 
 document.getElementById('userName').value=localStorage.getItem('my_nick')||'';
 
+function defaultState(){
+  return {
+    s:["","","","",""],
+    ch:[
+      {t:0,k:"",n:"",ks:0},
+      {t:0,k:"",n:"",ks:0},
+      {t:0,k:"",n:"",ks:0},
+      {t:0,k:"",n:"",ks:0},
+      {t:0,k:"",n:"",ks:0},
+      {t:0,k:"",n:"",ks:0}
+    ],
+    d:0
+  };
+}
+
 function getState(){
   try{
     const h=location.hash.slice(1);
-    if(h)return JSON.parse(decodeURIComponent(atob(h)));
+    if(h){
+      const p=JSON.parse(decodeURIComponent(atob(h)));
+      if(p&&p.s&&p.ch)return p;
+    }
   }catch(e){}
-  return ["","","","",""];
+  return defaultState();
 }
 
-let state=getState();
+let st=getState();
 
-function updateUrl(){
-  location.hash=btoa(encodeURIComponent(JSON.stringify(state)));
+function sync(){
+  location.hash=btoa(encodeURIComponent(JSON.stringify(st)));
   render();
+}
+
+function fmtTime(d){
+  return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0')+":"+String(d.getSeconds()).padStart(2,'0');
 }
 
 function pick(i){
   const name=document.getElementById('userName').value.trim();
   if(!name){alert("Önce yukarıya adını yaz kanka!");return;}
-  if(state[i]&&state[i]!==name){alert("Bu bölümü "+state[i]+" seçmiş!");return;}
-  state[i]=name;
-  updateUrl();
+  if(st.s[i]&&st.s[i]!==name){alert("Bu bölümü "+st.s[i]+" seçmiş!");return;}
+  st.s[i]=name;
+  sync();
 }
 
-function clearSlot(i){
-  state[i]="";
-  updateUrl();
+function clearSlot(i){st.s[i]="";sync();}
+
+function logCh(i,isKs){
+  const now=new Date();
+  const next=new Date(now.getTime()+2550000);
+  const val=parseInt(document.getElementById('topIn_'+i).value)||0;
+  st.ch[i]={t:val,k:fmtTime(now),n:fmtTime(next),ks:isKs?1:0};
+  sync();
+}
+
+function toggleDist(){
+  st.d=document.getElementById('distCheck').checked?1:0;
+  sync();
 }
 
 function resetAll(){
-  if(confirm("Tüm seçimler sıfırlansın mı?")){state=["","","","",""];updateUrl();}
+  if(confirm("Tüm seçimler, CH süreleri ve toplar sıfırlansın mı?")){
+    st=defaultState();
+    sync();
+  }
 }
 
 function render(){
-  let html="";
+  let sHtml="";
   SLOTS.forEach((s,i)=>{
-    const owner=state[i];
-    html+='<div class="slot '+(owner?'taken':'')+'">';
-    html+='<div class="slot-info"><h3>'+s.title+'</h3>';
-    html+='<span>'+(owner?'✅ Seçen: <b>'+owner+'</b>':'⬜ BOŞ (Seçilebilir)')+'</span>';
-    html+='<div class="turs">Turlar (42:30): '+s.turs+'</div></div>';
-    if(!owner){
-      html+='<button class="btn-pick" onclick="pick('+i+')">Seç</button>';
-    }else{
-      html+='<div><button class="btn-taken">DOLU</button><button class="btn-clear" onclick="clearSlot('+i+')">X</button></div>';
-    }
-    html+='</div>';
+    const owner=st.s[i];
+    sHtml+='<div class="slot '+(owner?'taken':'')+'">';
+    sHtml+='<div class="slot-info"><h3>'+s.title+'</h3>';
+    sHtml+='<span>'+(owner?'✅ Seçen: <b>'+owner+'</b>':'⬜ BOŞ (Seçilebilir)')+'</span>';
+    sHtml+='<div class="turs">'+s.turs+'</div></div>';
+    if(!owner)sHtml+='<button class="btn-pick" onclick="pick('+i+')">Seç</button>';
+    else sHtml+='<div><button class="btn-taken">DOLU</button><button class="btn-x" onclick="clearSlot('+i+')">X</button></div>';
+    sHtml+='</div>';
   });
-  document.getElementById('slots').innerHTML=html;
+  document.getElementById('slots').innerHTML=sHtml;
+
+  let cHtml="",sum=0;
+  st.ch.forEach((c,i)=>{
+    sum+=(parseInt(c.t)||0);
+    cHtml+='<div class="ch-box '+(c.ks?'ks':'')+'">';
+    cHtml+='<div class="ch-top"><span>CH '+(i+1)+(c.ks?' (KS!)':'')+'</span><span style="color:#22c55e">+'+(c.t||0)+' Top</span></div>';
+    cHtml+='<div class="ch-row"><input type="number" id="topIn_'+i+'" value="'+(c.t||'')+'" placeholder="Top"></div>';
+    cHtml+='<div class="ch-row"><button class="btn-pick" style="flex:1;padding:6px" onclick="logCh('+i+',0)">Kesildi</button><button class="btn-x" style="padding:6px 8px" onclick="logCh('+i+',1)">KS</button></div>';
+    cHtml+='<div class="ch-time">'+(c.k?'Kesim: '+c.k+'<br><b>Sonraki: '+c.n+'</b>':'Henüz kesilmedi')+'</div>';
+    cHtml+='</div>';
+  });
+  document.getElementById('chGrid').innerHTML=cHtml;
+  document.getElementById('totTop').innerText=sum+" Top";
+  document.getElementById('distCheck').checked=(st.d===1);
 }
 
 function shareWA(){
-  let text="⚔️ *GÜNCEL LİDER ROTASYONU (42:30 TUR)*\n\n";
+  let sum=0;
+  let text="⚔️ *GÜNCEL LİDER & 6 CH DURUMU*\n\n";
   SLOTS.forEach((s,i)=>{
-    text+=(state[i]?"✅ ":"⬜ ")+s.title+" ➔ *"+(state[i]||"BOŞ")+"*\n";
+    text+=(st.s[i]?"✅ ":"⬜ ")+s.title+" ➔ *"+(st.s[i]||"BOŞ")+"*\n";
   });
-  text+="\n👇 *Sıranı seçmek için son linke tıkla:*\n"+window.location.href;
+  text+="\n⏱️ *6 CH SÜRE & TOP DURUMU:*\n";
+  st.ch.forEach((c,i)=>{
+    sum+=(parseInt(c.t)||0);
+    text+="• *CH "+(i+1)+":* "+(c.k?("Kesim "+c.k+" ➔ Çıkış *"+c.n+"* | +"+c.t+" Top"+(c.ks?" ⚠️(KS)":"")):"Beklemede")+"\n";
+  });
+  text+="\n💰 *Toplam Alınan:* "+sum+" Top | *Durum:* "+(st.d?"✅ DAĞITILDI":"⏳ Dağıtılmadı")+"\n";
+  text+="\n👇 *Güncellemek veya sıranı seçmek için tıklayın:*\n"+window.location.href;
   window.open(["https:","//api.","whatsapp.","com/send?text="].join("")+encodeURIComponent(text),"_blank");
 }
 
