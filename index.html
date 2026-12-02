@@ -40,9 +40,9 @@ button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:
 
 <div class="card header">
   <h1>⚔️ 5'li Lider & CH Sıra Takip</h1>
-  <p>24 Saat / 5 Bölüm (4s 48dk) • 42:30 Tur • Herkes Canlı Görür</p>
+  <p>24 Saat / 5 Bölüm (4s 48dk) • 42:30 Tur • Canlı Ortak Oda</p>
   <div class="sync-bar">
-    <span id="syncStatus">⏳ Bulut senkronize ediliyor...</span>
+    <span id="syncStatus">⏳ Oda bağlanıyor...</span>
     <button style="padding:5px 10px;font-size:.75rem;background:#38bdf8;color:#0f172a" onclick="pullCloud()">🔄 Yenile</button>
   </div>
 </div>
@@ -97,8 +97,8 @@ button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:
 <button class="btn-reset" onclick="resetAll()">🔄 Yeni Gün İçin Tümünü Sıfırla</button>
 
 <script>
-const STORE_KEY="lider_state_v5";
-const ROOM_API=["https:","//kvdb.","io/A2k9mLpQ7xR4wN8vZ1bY/karanlik_lider_oda1"].join("");
+const STORE_KEY="lider_state_v6";
+const TOPIC_URL=["https:","//ntfy.","sh/karanlik_lider_oda_9481"].join("");
 document.getElementById('userName').value=localStorage.getItem('my_nick')||'';
 
 function defaultState(){
@@ -132,32 +132,46 @@ function saveLocal(){
 }
 
 async function pushCloud(){
-  document.getElementById('syncStatus').innerText="⏳ Kaydediliyor...";
+  document.getElementById('syncStatus').innerText="⏳ Gönderiliyor...";
   try{
-    await fetch(ROOM_API,{method:"POST",body:JSON.stringify(st)});
-    document.getElementById('syncStatus').innerText="✅ Canlı Ortak Oda Güncel ("+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+")";
-  }catch(e){
-    document.getElementById('syncStatus').innerText="⚠️ Çevrimdışı kayıt (Linkle paylaş)";
-  }
+    const r=await fetch(TOPIC_URL,{method:"POST",body:JSON.stringify(st)});
+    if(r.ok){
+      document.getElementById('syncStatus').style.color="#22c55e";
+      document.getElementById('syncStatus').innerText="✅ Ortak Oda Güncel ("+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+")";
+      return;
+    }
+  }catch(e){}
+  document.getElementById('syncStatus').style.color="#f59e0b";
+  document.getElementById('syncStatus').innerText="⚠️ Bağlantı zayıf - WhatsApp butonuyla paylaş";
 }
 
 async function pullCloud(){
   try{
-    const res=await fetch(ROOM_API+"?t="+Date.now());
+    const res=await fetch(TOPIC_URL+"/json?poll=1&since=24h");
     if(res.ok){
       const txt=await res.text();
-      if(txt){
-        const remote=JSON.parse(txt);
-        if(remote&&remote.s&&(!st.ts||remote.ts>=st.ts)){
-          st=remote;
-          saveLocal();
-          render();
-        }
+      const lines=txt.trim().split("\n");
+      let latest=null;
+      for(let i=lines.length-1;i>=0;i--){
+        try{
+          const row=JSON.parse(lines[i]);
+          if(row&&row.message){
+            const cand=JSON.parse(row.message);
+            if(cand&&cand.s){latest=cand;break;}
+          }
+        }catch(e){}
       }
+      if(latest&&(!st.ts||latest.ts>=st.ts)){
+        st=latest;
+        saveLocal();
+        render();
+      }
+      document.getElementById('syncStatus').style.color="#22c55e";
+      document.getElementById('syncStatus').innerText="✅ Ortak Oda Bağlı ("+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+")";
     }
-    document.getElementById('syncStatus').innerText="✅ Canlı Ortak Oda Güncel ("+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+")";
   }catch(e){
-    document.getElementById('syncStatus').innerText="ℹ️ Yerel & Link modu aktif";
+    document.getElementById('syncStatus').style.color="#f59e0b";
+    document.getElementById('syncStatus').innerText="⚠️ Bağlantı zayıf - WhatsApp butonuyla paylaş";
   }
 }
 
@@ -167,7 +181,7 @@ function sync(immediate){
   render();
   clearTimeout(pushTimer);
   if(immediate)pushCloud();
-  else pushTimer=setTimeout(pushCloud,600);
+  else pushTimer=setTimeout(pushCloud,500);
 }
 
 function updateClock(){
@@ -223,9 +237,9 @@ function addChNum(n){
   sync(true);
 }
 
-function setOrder(v){st.ord=v;st.ts=Date.now();saveLocal();clearTimeout(pushTimer);pushTimer=setTimeout(pushCloud,800);}
+function setOrder(v){st.ord=v;st.ts=Date.now();saveLocal();clearTimeout(pushTimer);pushTimer=setTimeout(pushCloud,700);}
 function clearOrder(){st.ord="";sync(true);}
-function setTop(v){st.top=v;st.ts=Date.now();saveLocal();clearTimeout(pushTimer);pushTimer=setTimeout(pushCloud,800);}
+function setTop(v){st.top=v;st.ts=Date.now();saveLocal();clearTimeout(pushTimer);pushTimer=setTimeout(pushCloud,700);}
 function toggleDist(){st.d=document.getElementById('distCheck').checked?1:0;sync(true);}
 
 function resetAll(){
@@ -265,13 +279,13 @@ function shareWA(){
   });
   text+="\n🔢 *CH Sıralaması:* "+(st.ord||"Belirtilmedi")+"\n";
   text+="💰 *Alınan Top:* "+(st.top||0)+" Top | *Durum:* "+(st.d?"✅ DAĞITILDI":"⏳ Dağıtılmadı")+"\n";
-  text+="\n👇 *Canlı Tabloyu Aç / Sıranı Seç:*\n"+window.location.origin+window.location.pathname;
+  text+="\n👇 *Güncellemek veya sıranı seçmek için tıklayın:*\n"+window.location.href;
   window.open(["https:","//api.","whatsapp.","com/send?text="].join("")+encodeURIComponent(text),"_blank");
 }
 
 render();
 pullCloud();
-setInterval(pullCloud, 8000);
+setInterval(pullCloud, 6000);
 </script>
 </body>
 </html>
