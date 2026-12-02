@@ -11,12 +11,13 @@ body{background:#0f172a;color:#f8fafc;margin:0;padding:12px}
 .header{text-align:center}
 .header h1{color:#38bdf8;font-size:1.18rem;margin:0 0 4px 0}
 .header p{color:#94a3b8;font-size:.78rem;margin:0}
-input[type=text],input[type=number]{background:#0f172a;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;width:100%;font-size:15px}
+input[type=text],input[type=number],input[type=time]{background:#0f172a;border:1px solid #334155;color:#fff;padding:10px;border-radius:8px;width:100%;font-size:15px}
+.top-controls{display:flex;gap:8px;align-items:center}
 .slot{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .slot.taken{border-color:#22c55e;background:#0f291e}
 .slot-info h3{margin:0 0 2px 0;font-size:.94rem}
 .slot-info span{display:block;font-size:.76rem;color:#94a3b8}
-.slot-info .turs{color:#38bdf8;font-size:.69rem;margin-top:3px}
+.slot-info .turs{color:#38bdf8;font-size:.69rem;margin-top:3px;line-height:1.35}
 button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:.84rem;cursor:pointer;white-space:nowrap}
 .btn-pick{background:#38bdf8;color:#0f172a}
 .btn-taken{background:#22c55e;color:#0f172a}
@@ -40,15 +41,21 @@ button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:
 
 <div class="card header">
   <h1>⚔️ 5'li Lider & 6 CH Boss Takip</h1>
-  <p>Saat 11:00'de adını yaz, sıranı seç ve 6 CH kesim sırasını işaretle!</p>
+  <p>24 Saat / 5 Bölüm (4s 48dk) • 42:30 Tur • Saat değişince aşağıdan kaydır!</p>
 </div>
 
 <div class="card">
-  <input type="text" id="userName" style="border-color:#38bdf8" placeholder="Adını veya Nickini Yaz..." oninput="localStorage.setItem('my_nick',this.value)">
+  <div class="top-controls">
+    <input type="text" id="userName" style="border-color:#38bdf8;flex:2" placeholder="Adını veya Nickini Yaz..." oninput="localStorage.setItem('my_nick',this.value)">
+    <div style="flex:1">
+      <small style="color:#94a3b8;font-size:.68rem;display:block;margin-bottom:2px">Başlangıç Saati:</small>
+      <input type="time" id="startTime" value="00:00" onchange="setStartTime(this.value)">
+    </div>
+  </div>
 </div>
 
 <div class="card">
-  <h3 style="margin:0 0 10px 0;font-size:1rem;color:#38bdf8">📅 5'li Lider Bölümleri (42:30 Tur)</h3>
+  <h3 style="margin:0 0 10px 0;font-size:1rem;color:#38bdf8">📅 5'li Lider Bölümleri (4s 48dk • 42:30 Tur)</h3>
   <div id="slots"></div>
 </div>
 
@@ -71,19 +78,12 @@ button{border:none;padding:9px 12px;border-radius:8px;font-weight:700;font-size:
 <button class="btn-reset" onclick="resetAll()">🔄 Yeni Gün İçin Tümünü Sıfırla</button>
 
 <script>
-const SLOTS=[
-  {id:0,title:"1. Bölüm | 11:00 – 15:00",turs:"11:00:00 • 11:42:30 • 12:25:00 • 13:07:30 • 13:50:00 • 14:32:30"},
-  {id:1,title:"2. Bölüm | 15:00 – 19:00",turs:"15:15:00 • 15:57:30 • 16:40:00 • 17:22:30 • 18:05:00 • 18:47:30"},
-  {id:2,title:"3. Bölüm | 19:00 – 23:00",turs:"19:30:00 • 20:12:30 • 20:55:00 • 21:37:30 • 22:20:00"},
-  {id:3,title:"4. Bölüm | 23:00 – 03:00",turs:"23:02:30 • 23:45:00 • 00:27:30 • 01:10:00 • 01:52:30 • 02:35:00"},
-  {id:4,title:"5. Bölüm | 03:00 – 07:00",turs:"03:17:30 • 04:00:00 • 04:42:30 • 05:25:00 • 06:07:30 • 06:50:00"}
-];
-
-const STORE_KEY="lider_state_v2";
+const STORE_KEY="lider_state_v3";
 document.getElementById('userName').value=localStorage.getItem('my_nick')||'';
 
 function defaultState(){
   return {
+    st:"00:00",
     s:["","","","",""],
     ch:[{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0},{k:"",n:"",ks:0}],
     top:"",
@@ -97,6 +97,7 @@ function loadState(){
     if(h){
       const p=JSON.parse(decodeURIComponent(atob(h)));
       if(p&&p.s&&p.ch){
+        if(!p.st)p.st="00:00";
         localStorage.setItem(STORE_KEY,JSON.stringify(p));
         return p;
       }
@@ -106,7 +107,10 @@ function loadState(){
     const saved=localStorage.getItem(STORE_KEY);
     if(saved){
       const p=JSON.parse(saved);
-      if(p&&p.s&&p.ch)return p;
+      if(p&&p.s&&p.ch){
+        if(!p.st)p.st="00:00";
+        return p;
+      }
     }
   }catch(e){}
   return defaultState();
@@ -116,14 +120,54 @@ let st=loadState();
 
 function sync(){
   localStorage.setItem(STORE_KEY,JSON.stringify(st));
-  try{
-    history.replaceState(null,"","#"+btoa(encodeURIComponent(JSON.stringify(st))));
-  }catch(e){}
+  try{history.replaceState(null,"","#"+btoa(encodeURIComponent(JSON.stringify(st))));}catch(e){}
   render();
+}
+
+function fmtHM(totalSec,isEnd){
+  let s=((totalSec%86400)+86400)%86400;
+  if(isEnd&&s===0)return "24:00";
+  const hh=String(Math.floor(s/3600)).padStart(2,'0');
+  const mm=String(Math.floor((s%3600)/60)).padStart(2,'0');
+  return hh+":"+mm;
+}
+
+function fmtHMS(totalSec){
+  let s=((totalSec%86400)+86400)%86400;
+  const hh=String(Math.floor(s/3600)).padStart(2,'0');
+  const mm=String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const ss=String(s%60).padStart(2,'0');
+  return hh+":"+mm+":"+ss;
+}
+
+function buildSlots(){
+  const parts=(st.st||"00:00").split(":");
+  const baseSec=(parseInt(parts[0])||0)*3600+(parseInt(parts[1])||0)*60;
+  const slotDur=17280; // 4 saat 48 dakika (24 saat / 5)
+  const turStep=2550;  // 42 dakika 30 saniye
+  let arr=[];
+  for(let i=0;i<5;i++){
+    const sStart=baseSec+i*slotDur;
+    const sEnd=sStart+slotDur;
+    const title=(i+1)+". Bölüm | "+fmtHM(sStart,false)+" – "+fmtHM(sEnd,true);
+    let turs=[];
+    const kMin=Math.ceil((sStart-baseSec)/turStep);
+    const kMax=Math.floor((sEnd-1-baseSec)/turStep);
+    for(let k=kMin;k<=kMax;k++){
+      turs.push(fmtHMS(baseSec+k*turStep));
+    }
+    arr.push({id:i,title:title,turs:turs.join(" • ")});
+  }
+  return arr;
 }
 
 function fmtTime(d){
   return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0')+":"+String(d.getSeconds()).padStart(2,'0');
+}
+
+function setStartTime(v){
+  st.st=v||"00:00";
+  sync();
 }
 
 function pick(i){
@@ -143,10 +187,7 @@ function logCh(i,isKs){
   sync();
 }
 
-function clearCh(i){
-  st.ch[i]={k:"",n:"",ks:0};
-  sync();
-}
+function clearCh(i){st.ch[i]={k:"",n:"",ks:0};sync();}
 
 function setTop(v){
   st.top=v;
@@ -161,14 +202,18 @@ function toggleDist(){
 
 function resetAll(){
   if(confirm("Tüm seçimler, CH süreleri ve top bilgisi sıfırlansın mı?")){
+    const curStart=st.st;
     st=defaultState();
+    st.st=curStart;
     sync();
   }
 }
 
 function render(){
+  document.getElementById('startTime').value=st.st||"00:00";
+  const slots=buildSlots();
   let sHtml="";
-  SLOTS.forEach((s,i)=>{
+  slots.forEach((s,i)=>{
     const owner=st.s[i];
     sHtml+='<div class="slot '+(owner?'taken':'')+'">';
     sHtml+='<div class="slot-info"><h3>'+s.title+'</h3>';
@@ -195,8 +240,9 @@ function render(){
 }
 
 function shareWA(){
-  let text="⚔️ *GÜNCEL LİDER & 6 CH DURUMU*\n\n";
-  SLOTS.forEach((s,i)=>{
+  const slots=buildSlots();
+  let text="⚔️ *GÜNCEL LİDER & 6 CH DURUMU* (Başlangıç: "+(st.st||"00:00")+")\n\n";
+  slots.forEach((s,i)=>{
     text+=(st.s[i]?"✅ ":"⬜ ")+s.title+" ➔ *"+(st.s[i]||"BOŞ")+"*\n";
   });
   text+="\n⏱️ *6 CH SÜRE & KESİM SIRASI:*\n";
@@ -205,7 +251,7 @@ function shareWA(){
   });
   text+="\n💰 *Alınan Top:* "+(st.top||0)+" Top | *Durum:* "+(st.d?"✅ DAĞITILDI":"⏳ Dağıtılmadı")+"\n";
   text+="\n👇 *Güncellemek veya sıranı seçmek için tıklayın:*\n"+window.location.href;
-  window.open(["https:","//api.","whatsapp.","com/send?text="].join("")+encodeURIComponent(text),"_blank");
+    window.open(["https:","//api.","whatsapp.","com/send?text="].join("")+encodeURIComponent(text),"_blank");
 }
 
 render();
